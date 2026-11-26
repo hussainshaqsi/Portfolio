@@ -319,7 +319,7 @@ body.modal-open { overflow: hidden; }
         <tr><td>Client réseau (1<sup>re</sup> version)</td><td>Moi</td><td><code>network/client.py</code> — <code>0acb810</code> (réécrit ensuite par Adil)</td></tr>
         <tr><td>Point d'entrée du serveur</td><td>Moi</td><td><code>server_main.py</code> — <code>c98ea06</code></td></tr>
         <tr><td>Branchement fenêtre ↔ réseau</td><td>Moi</td><td><code>main_window.py</code>, <code>control_panel.py</code>, <code>carrefour_widget.py</code> — <code>2512cd9</code>, fusion <code>20f4c2f</code></td></tr>
-        <tr><td>Modèle des véhicules, Dijkstra</td><td>Moi</td><td><code>core/vehicle.py</code>, <code>core/pathfinder.py</code> — <code>0acb810</code></td></tr>
+        <tr><td>Modèle des véhicules, Dijkstra</td><td>Généré avec une IA, intégré par moi</td><td><code>core/vehicle.py</code>, <code>core/pathfinder.py</code> — <code>0acb810</code> — <em>expliqués, pas présentés comme mon code</em></td></tr>
         <tr><td>Cycle des feux, journal SQLite</td><td>Généré avec une IA, adapté par moi</td><td><code>core/carrefour.py</code>, <code>core/feu.py</code>, <code>utils/logger.py</code> — <em>non présentés comme preuves</em></td></tr>
         <tr><td>Interface PyQt6, tests, Docker, refonte de novembre</td><td>Adil</td><td><code>src/ui/*</code>, <code>tests/*</code>, <code>d1e0539</code>, <code>b12c8eb</code>…</td></tr>
       </tbody>
@@ -327,16 +327,18 @@ body.modal-open { overflow: hidden; }
     </div>
 
     <div class="note">
-      <strong>Sur l'usage de l'IA.</strong> Le cycle des feux (<code>carrefour.py</code>, <code>feu.py</code>) et le journal SQLite (<code>logger.py</code>) ont été
-      produits avec l'aide d'une IA, puis relus et adaptés pour s'intégrer à mon serveur. Je sais expliquer comment mon serveur les utilise, mais je ne
-      m'appuie pas dessus pour attester une compétence. Sur le dépôt, j'ai signé 5 des 33 commits (identités <code>hussainshaqsi</code> et
-      <code>Hussain Al Shaqsi</code>) ; ils représentent environ 1 100 lignes ajoutées.
+      <strong>Sur l'usage de l'IA.</strong> Toute la partie algorithmique et mathématique a été produite avec une IA : le cycle des feux
+      (<code>carrefour.py</code>, <code>feu.py</code>), le journal SQLite (<code>logger.py</code>), le modèle de déplacement des véhicules
+      (<code>vehicle.py</code>) et l'algorithme de Dijkstra (<code>pathfinder.py</code>). Je les ai relus et intégrés à mon serveur, et j'en comprends
+      le principe, mais je ne les ai pas écrits. Ce que j'ai écrit moi-même, c'est la partie réseau et système : sockets, threads, verrous,
+      protocole JSON et branchement sur PyQt6. Sur le dépôt, j'ai signé 5 des 33 commits (identités <code>hussainshaqsi</code> et
+      <code>Hussain Al Shaqsi</code>) ; ils représentent environ 1 100 lignes ajoutées, dont une partie est ce code généré.
     </div>
 
     <p>
       Les trois compétences ci-dessous relèvent toutes de <strong>RT3 — Créer des outils et applications informatiques pour les R&amp;T</strong>,
       la compétence visée par cette SAÉ. Je n'ai pas retenu AC23.02 (l'interface est d'Adil), ni AC23.04 et AC23.05 (la base SQLite
-      vient de la partie assistée par IA).
+      vient de la partie assistée par IA). AC13.03 est présenté avec une réserve, expliquée dans sa section : le code des algorithmes vient d'une IA.
     </p>
   </div>
 </section>
@@ -527,8 +529,8 @@ self.server_socket.settimeout(1.0)</code></pre>
   <article class="comp comp--rt3" id="c2">
     <header class="comp__head">
       <span class="comp__code mono">RT3 · N1</span>
-      <h3 class="comp__title">Traduire des algorithmes : déplacement des véhicules et plus court chemin (Dijkstra)</h3>
-      <p class="comp__tag mono">AC13.03 · vehicle.py · pathfinder.py</p>
+      <h3 class="comp__title">Comprendre et intégrer des algorithmes générés avec une IA : déplacement des véhicules et Dijkstra</h3>
+      <p class="comp__tag mono">AC13.03 (partiel) · vehicle.py · pathfinder.py · server.py</p>
     </header>
 
     <div class="doc">
@@ -540,8 +542,9 @@ self.server_socket.settimeout(1.0)</code></pre>
         des problèmes d'algorithmique avant d'être des problèmes de code.
       </p>
       <p>
-        J'ai écrit la classe <code>Vehicule</code> (le modèle de déplacement) et la classe <code>Pathfinder</code> (Dijkstra). Le serveur appelle
-        <code>Vehicule</code> à chaque tick de 30 ms, et chaque véhicule est envoyé au client grâce à sa méthode <code>to_dict()</code>.
+        Le code de ces deux algorithmes, la classe <code>Vehicule</code> (le modèle de déplacement) et la classe <code>Pathfinder</code> (Dijkstra),
+        a été <strong>généré avec une IA</strong> : je n'aurais pas su écrire seul cette partie mathématique. Ma part a été de l'intégrer : c'est mon
+        serveur qui appelle <code>Vehicule</code> à chaque tick de 30 ms et qui envoie chaque véhicule au client grâce à sa méthode <code>to_dict()</code>.
       </p>
     </div>
 
@@ -551,9 +554,10 @@ self.server_socket.settimeout(1.0)</code></pre>
         <span class="ac__code">AC13.03</span>
         <span class="ac__label">Traduire un algorithme, dans un langage et pour un environnement donné</span>
         <p>
-          J'ai traduit en Python deux algorithmes : un modèle de suivi de véhicules (contraintes de position appliquées à chaque pas) et l'algorithme de
-          Dijkstra sur un graphe pondéré. Il s'agit d'un AC de niveau 1 que je consolide ici dans un contexte plus exigeant : le code tourne en temps réel
-          dans un thread serveur et son résultat doit être sérialisable pour le réseau.
+          Je n'ai pas traduit moi-même ces deux algorithmes en Python : le code vient d'une IA. Ce que je peux attester, c'est la partie « pour un
+          environnement donné » : faire tourner ce code en temps réel dans un thread serveur et rendre son résultat sérialisable pour le réseau.
+          Je considère donc cet AC comme <strong>partiellement atteint</strong>. La description ci-dessous montre ce que j'ai compris du code,
+          pas un code que j'aurais écrit.
         </p>
       </div>
     </div>
@@ -563,7 +567,7 @@ self.server_socket.settimeout(1.0)</code></pre>
 
       <h5>Un modèle en une dimension</h5>
       <p>
-        Plutôt que de gérer des coordonnées (x, y), j'ai représenté chaque véhicule par <strong>une seule position</strong> le long de sa voie : il part de
+        Plutôt que de gérer des coordonnées (x, y), le code représente chaque véhicule par <strong>une seule position</strong> le long de sa voie : il part de
         −180, la ligne d'arrêt est à −70, le centre à 0 et il sort après 300. Avancer revient alors à augmenter un nombre, et toutes les règles deviennent
         des <code>min()</code> : on calcule la position souhaitée, puis on la limite par chaque contrainte.
       </p>
@@ -591,8 +595,8 @@ if devant is not None:
 
       <h5>Dijkstra</h5>
       <p>
-        Pour le trajet, j'ai modélisé le carrefour comme un graphe : les nœuds sont les voies, les poids sont des coûts (tourner coûte 1, traverser tout droit
-        coûte 2 dans ma première version). J'ai implémenté Dijkstra moi-même, sans NetworkX (pourtant évoqué dans le cahier des charges) :
+        Pour le trajet, le carrefour est modélisé comme un graphe : les nœuds sont les voies, les poids sont des coûts (tourner coûte 1, traverser tout droit
+        coûte 2 dans la première version). Le code généré implémente Dijkstra directement, sans NetworkX (pourtant évoqué dans le cahier des charges) :
       </p>
 <pre><code>while len(a_visiter) > 0:
     voie = a_visiter[0]
@@ -611,21 +615,24 @@ if devant is not None:
       <p>
         L'arrêt anticipé est correct parce que, dans Dijkstra, un nœud retiré de la liste a sa distance définitive (les poids sont positifs). Le chemin est
         ensuite reconstruit à l'envers grâce au dictionnaire <code>precedents</code>. La recherche du minimum est linéaire, donc l'algorithme est en
-        O(V²) : avec quatre nœuds c'est négligeable, mais sur un vrai réseau routier j'utiliserais une file de priorité (<code>heapq</code>), voire A*.
+        O(V²) : avec quatre nœuds c'est négligeable, mais sur un vrai réseau routier il faudrait une file de priorité (<code>heapq</code>), voire A*.
       </p>
 
       <h5>Ce qui n'allait pas, et ce que j'en retiens</h5>
       <ul class="ticks">
-        <li>J'initialisais les distances à <code>999999</code> au lieu de l'infini. Ça marche ici, mais c'est une valeur arbitraire qui peut être dépassée.</li>
+        <li>Les distances étaient initialisées à <code>999999</code> au lieu de l'infini. Ça marche ici, mais c'est une valeur arbitraire qui peut être dépassée.</li>
         <li>Si l'arrivée était inaccessible, la reconstruction du chemin levait une <code>KeyError</code> peu parlante au lieu d'une erreur claire.</li>
-        <li>Surtout, dans ma version, <strong>le serveur n'appelait pas <code>Pathfinder</code></strong> : l'algorithme existait mais ne servait à rien.
+        <li>Surtout, <strong>mon serveur n'appelait pas <code>Pathfinder</code></strong> : l'algorithme existait mais ne servait à rien.
           C'est Adil qui l'a branché en novembre (<code>d1e0539</code>), sur un graphe dont les coûts dépendent du nombre de voitures en attente, et qui a
           corrigé les deux points précédents.</li>
       </ul>
       <p>
         La leçon principale : un algorithme juste mais isolé n'est pas une fonctionnalité. J'aurais dû partir du besoin (« quelle entrée doit prendre
-        l'ambulance ? »), écrire le test correspondant, puis l'algorithme, et non l'inverse. Je retiens aussi que mon modèle 1D, très simple, a tenu jusqu'à
-        la version finale : Adil l'a étendu (virages animés, identifiants numérotés) sans changer son principe.
+        l'ambulance ? »), écrire le test correspondant, puis brancher l'algorithme, et non l'inverse. Je retiens aussi une leçon sur l'IA : comprendre un
+        code généré « dans les grandes lignes » ne suffit pas pour le corriger ou le défendre. Les défauts ci-dessus ont été corrigés par Adil, pas par
+        moi. La prochaine fois, j'écrirais moi-même l'algorithme à partir du pseudo-code et j'utiliserais l'IA pour vérifier mon travail plutôt que pour
+        le produire. Le modèle 1D a d'ailleurs tenu jusqu'à la version finale : Adil l'a étendu (virages animés, identifiants numérotés) sans changer
+        son principe.
       </p>
     </div>
 
@@ -633,15 +640,15 @@ if devant is not None:
       <h4 class="part__title">4 · Liste des traces et des preuves (vérifiables)</h4>
       <ol class="ev">
         <li><a href="https://github.com/Patpat200/SAE-3.02-Carrefour-intelligent/blob/0acb8109f048f2f0af2618836c7057127c4ffbb3/core/vehicle.py" target="_blank" rel="noopener">core/vehicle.py @ 0acb810</a>
-          <span class="what">Le modèle complet tel que je l'ai écrit (constantes, <code>avancer</code>, <code>tourner</code>, <code>rectangle</code>, <code>touche</code>, <code>to_dict</code>). Prouve la traduction du modèle de déplacement.</span></li>
+          <span class="what">Le modèle généré avec une IA, tel qu'il a été commité (constantes, <code>avancer</code>, <code>tourner</code>, <code>rectangle</code>, <code>touche</code>, <code>to_dict</code>). Support de l'explication ci-dessus, pas une preuve que je l'ai écrit.</span></li>
         <li><a href="https://github.com/Patpat200/SAE-3.02-Carrefour-intelligent/blob/0acb8109f048f2f0af2618836c7057127c4ffbb3/core/pathfinder.py" target="_blank" rel="noopener">core/pathfinder.py @ 0acb810</a>
-          <span class="what">Mon implémentation de Dijkstra. Prouve la traduction d'un algorithme de graphe (AC13.03).</span></li>
+          <span class="what">Le Dijkstra généré avec une IA, commité sous mon nom. Même réserve : support de l'explication, pas une preuve d'écriture.</span></li>
         <li><a href="https://github.com/Patpat200/SAE-3.02-Carrefour-intelligent/blob/0acb8109f048f2f0af2618836c7057127c4ffbb3/core/vehicle.py#L91-L113" target="_blank" rel="noopener">vehicle.py L91-113 — rectangle() et touche()</a>
-          <span class="what">Projection 1D → 2D et test de chevauchement. Prouve que le modèle sert aussi au dessin et aux collisions.</span></li>
+          <span class="what">Projection 1D → 2D et test de chevauchement. Montre que le modèle sert aussi au dessin et aux collisions.</span></li>
         <li><a href="https://github.com/Patpat200/SAE-3.02-Carrefour-intelligent/blob/2512cd9cb1feee61ad4b165e6a20208e9d96df26/src/ui/carrefour_widget.py#L5-L36" target="_blank" rel="noopener">carrefour_widget.py @ 2512cd9 — rectangle_vehicule()</a>
           <span class="what">J'ai reproduit la même projection côté client, avec le commentaire « le client ne doit pas importer le code du serveur ». Prouve que j'ai réutilisé l'algorithme dans un autre environnement.</span></li>
         <li><a href="https://github.com/Patpat200/SAE-3.02-Carrefour-intelligent/blob/main/src/core/pathfinder.py" target="_blank" rel="noopener">pathfinder.py dans la version actuelle</a>
-          <span class="what">Avec <code>git blame</code>, 43 des 49 lignes viennent encore de mon commit. Montre que mon algorithme est celui utilisé dans la version finale.</span></li>
+          <span class="what">Avec <code>git blame</code>, 43 des 49 lignes viennent encore du commit d'octobre. Montre que le code intégré à ce moment-là est celui utilisé dans la version finale.</span></li>
       </ol>
     </div>
     </div>

@@ -401,7 +401,7 @@ body.modal-open { overflow: hidden; }
   <div class="projlist">
     <div class="projlist__item" style="--c: var(--rt3);">
       <h4>Carrefour intelligent · SAÉ 3.02</h4>
-      <p>Serveur TCP multi-clients en Python, protocole JSON, algorithme de Dijkstra</p>
+      <p>Serveur TCP multi-clients en Python, protocole JSON, threads</p>
       <a href="sae3-02.html">Voir le détail →</a>
     </div>
     <div class="projlist__item" style="--c: var(--rt3);">
@@ -550,7 +550,7 @@ body.modal-open { overflow: hidden; }
       <div class="card__body">
         <div class="card__tags mono"><span class="t t--rt3">RT3</span></div>
         <h3 class="card__title">SAÉ3.02 — Carrefour intelligent</h3>
-        <p class="card__desc">Simulation client/serveur en Python d'un carrefour qui donne la priorité aux véhicules de secours. Ma partie : le serveur TCP multi-clients, le protocole d'échange JSON, le modèle des véhicules et l'algorithme de Dijkstra.</p>
+        <p class="card__desc">Simulation client/serveur en Python d'un carrefour qui donne la priorité aux véhicules de secours. Ma partie : le serveur TCP multi-clients, le protocole d'échange JSON et l'intégration de la simulation dans le serveur.</p>
         <div class="card__more">
           <p>Projet en binôme (BUT2 DevCloud, S3) : un serveur possède l'état du carrefour et le diffuse en temps réel à un client PyQt6 qui affiche la maquette et envoie les demandes d'urgence. J'ai pris en charge le serveur et la couche réseau ; l'interface est de mon binôme.</p>
           <h5>Ma contribution</h5>
@@ -558,7 +558,7 @@ body.modal-open { overflow: hidden; }
             <li>Serveur TCP multi-clients : socket, bind, listen, accept, un thread par client, boucle de simulation, diffusion de l'état</li>
             <li>Protocole applicatif : messages JSON délimités par un saut de ligne, tampon de reconstitution des messages</li>
             <li>Première version du client réseau (reconnexion automatique) et branchement sur la fenêtre PyQt6 via un QTimer</li>
-            <li>Modèle de déplacement des véhicules et algorithme de Dijkstra (plus court chemin)</li>
+            <li>Intégration dans le serveur du modèle des véhicules et de l'algorithme de Dijkstra, générés avec une IA (indiqué comme tel dans le détail)</li>
             <li>Test client/serveur sur deux PC du réseau de l'IUT ; résolution d'un conflit de fusion Git avec le code de mon binôme</li>
           </ul>
           <h5>Outils</h5>
