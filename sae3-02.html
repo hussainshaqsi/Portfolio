@@ -227,6 +227,9 @@ body.modal-open { overflow: hidden; }
 .doc pre code { background: none; border: 0; padding: 0; color: inherit; font-size: inherit; }
 .doc .src { font-size: .76rem; color: var(--ink-faint); margin: 0 0 18px; }
 .doc .src a { color: var(--accent); }
+.doc .demo { margin: 18px 0 22px; }
+.doc .demo video { display: block; width: 100%; height: auto; border-radius: var(--radius-sm); border: 1px solid var(--line); background: #0E1726; }
+.doc .demo figcaption { font-size: .82rem; color: var(--ink-faint); margin-top: 8px; line-height: 1.5; }
 .doc ul.ticks { margin-bottom: 14px; }
 .doc a.inline { color: var(--accent); font-weight: 500; border-bottom: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); }
 .split { width: 100%; border-collapse: collapse; font-size: .9rem; margin: 6px 0 10px; background: var(--paper-2); border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; }
@@ -300,26 +303,25 @@ body.modal-open { overflow: hidden; }
   <div class="section__head"><span class="section__idx mono">00</span><h2 class="section__title">Le projet et ma place dedans</h2></div>
   <div class="doc">
     <p>
-      Le cahier des charges (V2.1, rédigé à deux en septembre) demande une maquette pour le 15 novembre 2026 : un <strong>serveur</strong> qui
-      possède l'état du carrefour (feux, véhicules, urgences) et un <strong>client PyQt6</strong> qui l'affiche en temps réel et envoie les demandes
-      de priorité. Les deux programmes communiquent par sockets TCP et doivent pouvoir tourner sur deux PC différents.
+      Le cahier des charges (V2.1, rédigé à deux en septembre) demande pour le 15 novembre 2026 un <strong>serveur</strong> qui gère l'état du
+      carrefour (feux, véhicules, urgences) et un <strong>client PyQt6</strong> qui l'affiche en temps réel et envoie les demandes de priorité.
+      Les deux communiquent en TCP et doivent pouvoir tourner sur deux PC différents.
     </p>
     <p>
-      Nous nous sommes répartis le travail par côté de l'architecture : <strong>j'ai pris en charge le serveur et la couche réseau</strong>,
-      Adil l'interface graphique. Adil a ensuite fortement retravaillé l'ensemble du code début novembre. Le tableau ci-dessous sépare ce que
-      j'ai écrit de ce que je n'ai pas écrit, pour que chaque preuve de cette page soit vérifiable.
+      J'ai pris en charge <strong>le serveur et la couche réseau</strong>, Adil l'interface graphique. Adil a ensuite retravaillé l'ensemble du code
+      début novembre. Le tableau ci-dessous sépare ce que j'ai écrit du reste, pour que chaque preuve soit vérifiable.
     </p>
 
     <div class="tablewrap">
     <table class="split">
       <thead><tr><th>Partie</th><th>Auteur</th><th>Fichiers / commits</th></tr></thead>
       <tbody>
-        <tr><td>Serveur TCP multi-clients</td><td>Moi</td><td><code>network/server.py</code> — commit <code>0acb810</code></td></tr>
+        <tr><td>Serveur TCP multi-clients</td><td>Moi</td><td><code>network/server.py</code> — <code>0acb810</code></td></tr>
         <tr><td>Protocole d'échange JSON</td><td>Moi</td><td><code>network/protocol.py</code> — <code>0acb810</code></td></tr>
         <tr><td>Client réseau (1<sup>re</sup> version)</td><td>Moi</td><td><code>network/client.py</code> — <code>0acb810</code> (réécrit ensuite par Adil)</td></tr>
         <tr><td>Point d'entrée du serveur</td><td>Moi</td><td><code>server_main.py</code> — <code>c98ea06</code></td></tr>
         <tr><td>Branchement fenêtre ↔ réseau</td><td>Moi</td><td><code>main_window.py</code>, <code>control_panel.py</code>, <code>carrefour_widget.py</code> — <code>2512cd9</code>, fusion <code>20f4c2f</code></td></tr>
-        <tr><td>Modèle des véhicules, Dijkstra</td><td>Généré avec une IA, intégré par moi</td><td><code>core/vehicle.py</code>, <code>core/pathfinder.py</code> — <code>0acb810</code> — <em>expliqués, pas présentés comme mon code</em></td></tr>
+        <tr><td>Modèle des véhicules, Dijkstra</td><td>Généré avec une IA, intégré par moi</td><td><code>core/vehicle.py</code>, <code>core/pathfinder.py</code> — <code>0acb810</code></td></tr>
         <tr><td>Cycle des feux, journal SQLite</td><td>Généré avec une IA, adapté par moi</td><td><code>core/carrefour.py</code>, <code>core/feu.py</code>, <code>utils/logger.py</code> — <em>non présentés comme preuves</em></td></tr>
         <tr><td>Interface PyQt6, tests, Docker, refonte de novembre</td><td>Adil</td><td><code>src/ui/*</code>, <code>tests/*</code>, <code>d1e0539</code>, <code>b12c8eb</code>…</td></tr>
       </tbody>
@@ -327,18 +329,14 @@ body.modal-open { overflow: hidden; }
     </div>
 
     <div class="note">
-      <strong>Sur l'usage de l'IA.</strong> Toute la partie algorithmique et mathématique a été produite avec une IA : le cycle des feux
-      (<code>carrefour.py</code>, <code>feu.py</code>), le journal SQLite (<code>logger.py</code>), le modèle de déplacement des véhicules
-      (<code>vehicle.py</code>) et l'algorithme de Dijkstra (<code>pathfinder.py</code>). Je les ai relus et intégrés à mon serveur, et j'en comprends
-      le principe, mais je ne les ai pas écrits. Ce que j'ai écrit moi-même, c'est la partie réseau et système : sockets, threads, verrous,
-      protocole JSON et branchement sur PyQt6. Sur le dépôt, j'ai signé 5 des 33 commits (identités <code>hussainshaqsi</code> et
-      <code>Hussain Al Shaqsi</code>) ; ils représentent environ 1 100 lignes ajoutées, dont une partie est ce code généré.
+      <strong>Sur l'usage de l'IA.</strong> La partie algorithmique (cycle des feux, journal SQLite, déplacement des véhicules, Dijkstra) a été générée
+      avec une IA. Je l'ai relue et intégrée à mon serveur, et j'en comprends le principe, mais je ne l'ai pas écrite. Mon travail personnel, c'est la
+      partie réseau et système : sockets, threads, verrous, protocole JSON et branchement sur PyQt6. J'ai signé 5 des 33 commits du dépôt.
     </div>
 
     <p>
-      Les trois compétences ci-dessous relèvent toutes de <strong>RT3 — Créer des outils et applications informatiques pour les R&amp;T</strong>,
-      la compétence visée par cette SAÉ. Je n'ai pas retenu AC23.02 (l'interface est d'Adil), ni AC23.04 et AC23.05 (la base SQLite
-      vient de la partie assistée par IA). AC13.03 est présenté avec une réserve, expliquée dans sa section : le code des algorithmes vient d'une IA.
+      Les trois compétences relèvent de <strong>RT3 — Créer des outils et applications informatiques pour les R&amp;T</strong>. Je n'ai pas retenu
+      AC23.02 (l'interface est d'Adil), ni AC23.04 et AC23.05 (la base SQLite a été générée avec une IA). AC13.03 est présenté avec une réserve.
     </p>
   </div>
 </section>
@@ -358,14 +356,10 @@ body.modal-open { overflow: hidden; }
     <div class="part">
       <h4 class="part__title">1 · Contexte de la compétence &amp; situation professionnelle</h4>
       <p>
-        Le serveur est le cœur du projet : c'est lui qui fait avancer la simulation, et le client ne fait qu'afficher ce qu'il reçoit.
-        Il devait accepter un ou plusieurs clients, leur envoyer l'état complet du carrefour environ toutes les 30 ms, et recevoir à tout moment
-        des commandes (« déclencher une urgence sur la voie Nord », « fin d'urgence »), sans que la simulation ne s'arrête pendant qu'il attend le réseau.
-      </p>
-      <p>
-        Ma responsabilité était d'écrire ce serveur, de définir le format des messages échangés et de fournir à Adil un client réseau qu'il puisse
-        brancher sur son interface. Pour la démonstration, le serveur tourne sur un PC et le client sur un autre ; il fallait donc que la
-        communication fonctionne réellement sur le réseau de la salle, pas seulement en local.
+        Le serveur fait avancer la simulation ; le client ne fait qu'afficher ce qu'il reçoit. Le serveur devait accepter plusieurs clients, leur
+        envoyer l'état du carrefour environ toutes les 30 ms et recevoir à tout moment des commandes (« urgence sur la voie Nord »), sans que la
+        simulation s'arrête. Je devais aussi fournir à Adil un client réseau à brancher sur son interface, et le tout devait fonctionner entre deux
+        PC de la salle, pas seulement en local.
       </p>
     </div>
 
@@ -375,37 +369,26 @@ body.modal-open { overflow: hidden; }
         <span class="ac__code">AC23.03</span>
         <span class="ac__label">Utiliser un protocole réseau pour programmer une application client/serveur</span>
         <p>
-          J'ai utilisé TCP à travers l'API socket de Python (<code>socket()</code>, <code>bind()</code>, <code>listen()</code>, <code>accept()</code>,
-          <code>recv()</code>, <code>sendall()</code> côté serveur, <code>create_connection()</code> côté client) et j'ai défini au-dessus un petit
-          protocole applicatif : des objets JSON terminés par un saut de ligne, avec trois types de messages (<code>command</code>, <code>state</code>,
-          <code>error</code>). Le serveur gère plusieurs clients en parallèle grâce aux threads, et l'application a été testée entre deux machines.
-          C'est exactement ce que décrit l'AC : un protocole réseau mis en œuvre dans une application client/serveur que j'ai programmée.
+          J'ai utilisé TCP avec l'API socket de Python (<code>socket()</code>, <code>bind()</code>, <code>listen()</code>, <code>accept()</code>,
+          <code>recv()</code>, <code>sendall()</code>) et défini au-dessus un petit protocole : des messages JSON terminés par un saut de ligne, de trois
+          types (<code>command</code>, <code>state</code>, <code>error</code>). Le serveur gère plusieurs clients grâce aux threads et l'application a été
+          testée entre deux machines : c'est exactement ce que décrit l'AC.
         </p>
       </div>
       <p>
-        Composantes essentielles mobilisées : <strong>CE3.04</strong> « en choisissant les outils de développement adaptés » (TCP plutôt qu'UDP,
-        threads, verrous) et, de façon incomplète, <strong>CE3.05</strong> « en intégrant les problématiques de sécurité » : c'est justement le point
-        faible de ma première version, détaillé plus bas.
+        Composantes essentielles : <strong>CE3.04</strong> « en choisissant les outils de développement adaptés » (TCP, threads, verrous) et, de façon
+        incomplète, <strong>CE3.05</strong> « en intégrant les problématiques de sécurité », qui est le point faible de ma première version.
       </p>
     </div>
 
     <div class="part">
       <h4 class="part__title">3 · Description réflexive de l'activité</h4>
 
-      <h5>Pourquoi TCP</h5>
+      <h5>Découper le flux TCP en messages</h5>
       <p>
-        UDP aurait pu suffire pour les états, puisqu'un état perdu est vite remplacé par le suivant. Mais les commandes, elles, ne doivent pas se perdre :
-        une demande d'urgence qui n'arrive pas, c'est précisément le cas qu'on veut éviter. Une seule connexion TCP pour tout apporte la fiabilité et
-        l'ordre des messages sans avoir à programmer d'acquittements. Le prix à payer, c'est que TCP est un <strong>flux d'octets</strong> :
-        il ne connaît pas la notion de « message ».
-      </p>
-
-      <h5>Le vrai problème : découper le flux en messages</h5>
-      <p>
-        Un <code>recv(4096)</code> peut renvoyer un demi-message, ou trois messages collés. Si l'on fait <code>json.loads(data)</code> directement, ça marche
-        en local la plupart du temps et ça casse dès que les messages sont gros ou rapprochés. J'ai donc choisi un délimiteur : chaque message JSON est suivi
-        de <code>\n</code>. Ce choix est sûr parce que <code>json.dumps</code> n'écrit jamais de vrai saut de ligne à l'intérieur d'une chaîne (il l'échappe
-        en <code>\\n</code>). Le récepteur accumule les octets dans un tampon et ne décode que les lignes complètes :
+        J'ai choisi TCP parce qu'une demande d'urgence ne doit jamais se perdre. Mais TCP transporte un flux d'octets : un <code>recv()</code> peut
+        renvoyer un demi-message ou plusieurs messages collés. J'ai donc terminé chaque message par <code>\n</code> ; le récepteur garde les octets
+        dans un tampon et ne décode que les lignes complètes.
       </p>
 <pre><code>def decode_messages(buffer):
     messages = []
@@ -419,107 +402,66 @@ body.modal-open { overflow: hidden; }
         messages.append(message)
     return messages, buffer</code></pre>
       <p class="src mono">Extrait de <a href="https://github.com/Patpat200/SAE-3.02-Carrefour-intelligent/blob/0acb8109f048f2f0af2618836c7057127c4ffbb3/network/protocol.py#L9-L19" target="_blank" rel="noopener">network/protocol.py @ 0acb810</a></p>
-      <p>
-        La fonction renvoie aussi le reste du tampon, qui sera complété au prochain <code>recv</code>. Je découpe sur les <strong>octets</strong> avant de décoder
-        en UTF-8 : comme ça, un caractère accentué coupé en deux entre deux <code>recv</code> ne provoque pas d'erreur de décodage.
-      </p>
 
-      <h5>Organisation du serveur en threads</h5>
-      <p>Le serveur lance trois sortes de threads :</p>
-      <ul class="ticks">
-        <li><code>accept_loop</code> attend les connexions avec <code>accept()</code> et démarre un thread par client ;</li>
-        <li><code>handle_client</code> lit les commandes d'un client avec <code>recv()</code> et les applique ;</li>
-        <li><code>simulation_loop</code> fait avancer feux et véhicules à trois cadences différentes (500 ms, 30 ms, 1,2 s), mesurées avec
-          <code>time.monotonic()</code>, puis diffuse l'état à tous les clients.</li>
-      </ul>
-<pre><code>self.server_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-self.server_socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-self.server_socket.bind((self.host, self.port))
-self.server_socket.listen()
-self.server_socket.settimeout(1.0)</code></pre>
-      <p class="src mono">Extrait de <a href="https://github.com/Patpat200/SAE-3.02-Carrefour-intelligent/blob/0acb8109f048f2f0af2618836c7057127c4ffbb3/network/server.py#L50-L67" target="_blank" rel="noopener">network/server.py @ 0acb810, start()</a></p>
+      <h5>Threads et verrous</h5>
       <p>
-        Le <code>settimeout(1.0)</code> est là pour l'arrêt : sans lui, <code>accept()</code> bloque indéfiniment et le thread ne voit jamais que
-        <code>self.running</code> est passé à <code>False</code>. Avec le délai, il se réveille chaque seconde, attrape <code>socket.timeout</code> et
-        vérifie s'il doit continuer. <code>SO_REUSEADDR</code> évite l'erreur « Address already in use » quand on relance le serveur juste après l'avoir
-        fermé (le port reste quelques instants en TIME_WAIT). Enfin, le serveur écoute sur <code>0.0.0.0</code>, c'est-à-dire sur toutes ses
-        interfaces, sinon le second PC ne pourrait pas le joindre.
+        Le serveur lance un thread qui accepte les connexions (<code>accept_loop</code>), un thread par client qui lit ses commandes
+        (<code>handle_client</code>) et un thread de simulation qui fait avancer le carrefour puis envoie l'état à tous (<code>simulation_loop</code>).
+        Le carrefour et la liste des clients sont partagés entre ces threads, donc protégés par des verrous. Une règle que j'ai suivie : ne jamais garder
+        un verrou pendant un envoi réseau, pour qu'un client lent ne bloque pas la simulation.
       </p>
-
-      <h5>Partager des données entre threads</h5>
       <p>
-        Le carrefour est modifié par le thread de simulation et par les threads clients (une urgence arrive pendant un tick) : je l'ai protégé par
-        <code>carrefour_lock</code>. La liste des sockets clients est modifiée par <code>accept_loop</code> et lue par la diffusion : elle a son propre
-        <code>clients_lock</code>. J'ai fait attention à une chose : ne jamais garder un verrou pendant un envoi réseau. La simulation copie l'état sous le
-        verrou, le relâche, <em>puis</em> envoie ; la diffusion copie la liste des clients sous le verrou puis envoie hors verrou. Un client lent ne bloque
-        donc pas la simulation.
-      </p>
-
-      <h5>Le client et la fenêtre</h5>
-      <p>
-        Côté client, j'ai écrit une première version de <code>NetworkClient</code> : un thread qui se connecte avec <code>create_connection()</code>, se
-        reconnecte tout seul toutes les 2 s si le serveur est absent, et ne garde que <strong>le dernier état reçu</strong>. Pour l'affichage, garder une file
-        de 30 états par seconde n'aurait servi à rien : seul l'état actuel compte. Le 14 octobre, j'ai branché ce client sur la fenêtre d'Adil
-        (commit <code>2512cd9</code>) : un <code>QTimer</code> de 30 ms appelle <code>consume_latest_state()</code> dans le thread graphique. J'ai fait
-        ce choix parce que PyQt interdit de modifier un widget depuis un autre thread ; le thread réseau ne touche donc jamais à l'interface.
+        Côté client, mon <code>NetworkClient</code> se reconnecte tout seul toutes les 2 s et ne garde que le dernier état reçu. Un <code>QTimer</code>
+        de 30 ms le lit dans le thread graphique, parce que PyQt interdit de modifier un widget depuis un autre thread.
       </p>
 
       <h5>Difficultés rencontrées</h5>
-      <p>
-        <strong>Les imports.</strong> Lancer <code>python server_main.py</code> depuis la racine échouait sur les imports relatifs
-        (<code>from ..core.carrefour import Carrefour</code>) : ils ne fonctionnent que si le fichier est chargé comme partie d'un paquet. Dans
-        <code>c98ea06</code> j'ai ajouté la racine au <code>sys.path</code> et remplacé ces imports par des imports absolus. Ça a marché, mais c'était un
-        contournement ; la vraie solution (un dossier <code>src/</code> en paquet et des imports <code>src.…</code>) a été faite ensuite par Adil.
-      </p>
-      <p>
-        <strong>Le test sur deux PC.</strong> Pour passer du test local au test entre deux machines, il fallait que le client et le serveur
-        s'accordent. Le diff de <code>2512cd9</code> le montre : la configuration du client pointait sur <code>127.0.0.1:8765</code>, des valeurs de la
-        maquette d'interface qui ne correspondaient pas à mon serveur (port 5000). J'ai mis l'adresse IPv4 du PC serveur (<code>10.128.214.143</code>) et le
-        port 5000, et l'échange entre les deux PC a fonctionné. Un client et un serveur qui « marchent » chacun de leur côté ne communiquent que si
-        l'adresse, le port <em>et</em> le format des messages concordent.
-      </p>
-
-      <h5>Ce que la relecture de mon code m'a appris</h5>
-      <p>
-        En novembre, Adil a renforcé mon serveur (commit <code>d1e0539</code>). Ces modifications sont les siennes, mais les comprendre m'a montré les
-        faiblesses de ma version :
-      </p>
       <ul class="ticks">
-        <li>j'utilisais <code>lock.acquire()</code> / <code>release()</code> sans <code>try/finally</code> : une exception entre les deux laisse le verrou pris
-          et bloque tout le serveur. Le bloc <code>with lock:</code> règle ce problème ;</li>
-        <li>un JSON invalide levait une <code>ValueError</code> que je n'attrapais pas, le thread du client s'arrêtait sans le retirer de la liste ;</li>
-        <li>le tampon n'avait pas de taille maximale : un client qui envoie des octets sans jamais de <code>\n</code> peut remplir la mémoire ;</li>
-        <li>deux threads pouvaient appeler <code>sendall()</code> sur la même socket en même temps (la diffusion et un message d'erreur), avec un risque
-          de messages entremêlés. Adil a ajouté un verrou par client.</li>
+        <li><strong>Les imports.</strong> Lancer <code>server_main.py</code> échouait sur les imports relatifs. Je l'ai contourné en ajoutant la racine
+          au <code>sys.path</code> (<code>c98ea06</code>) ; la vraie solution (un paquet <code>src/</code>) a été faite ensuite par Adil.</li>
+        <li><strong>Le test sur deux PC.</strong> Le client pointait sur <code>127.0.0.1:8765</code> alors que mon serveur écoutait sur le port 5000.
+          J'ai mis l'adresse du PC serveur et le bon port (<code>2512cd9</code>), et l'échange entre les deux PC a fonctionné.</li>
       </ul>
+
+      <figure class="demo">
+        <video src="assets/carrefour-demo.mp4" poster="assets/carrefour-demo.jpg" autoplay muted loop playsinline controls preload="metadata"
+          aria-label="Démonstration du client connecté au serveur"></video>
+        <figcaption>
+          Recette : le client PyQt6 (interface d'Adil) connecté à mon serveur (« Connexion : connectée »). L'état du carrefour arrive en continu ;
+          une demande d'urgence (pompiers, puis SAMU) est envoyée au serveur, qui répond « Urgence prise en charge » et donne la priorité au véhicule.
+        </figcaption>
+      </figure>
+
+      <h5>Ce que j'en retiens</h5>
       <p>
-        Tous ces défauts viennent du fait que j'ai testé le cas où tout se passe bien. Si je refaisais le projet, j'écrirais dès le départ des tests qui
-        envoient volontairement des messages fragmentés, invalides ou trop longs, je validerais chaque champ reçu, et j'étudierais <code>selectors</code>
-        ou <code>asyncio</code> pour éviter un thread par client si le nombre de clients augmentait.
+        En novembre, Adil a renforcé mon serveur (<code>d1e0539</code>). En comprenant ses corrections, j'ai vu mes erreurs : des verrous pris sans
+        <code>try/finally</code>, un JSON invalide qui arrêtait le thread du client, un tampon sans taille maximale, et deux threads qui pouvaient écrire
+        sur la même socket en même temps. Je n'avais testé que le cas où tout se passe bien. La prochaine fois, j'écrirai dès le départ des tests qui
+        envoient des messages coupés, invalides ou trop longs.
       </p>
     </div>
 
     <div class="part">
       <h4 class="part__title">4 · Liste des traces et des preuves (vérifiables)</h4>
       <ol class="ev">
-        <li><a href="https://github.com/Patpat200/SAE-3.02-Carrefour-intelligent/commit/0acb8109f048f2f0af2618836c7057127c4ffbb3" target="_blank" rel="noopener">Commit 0acb810 — « Add core and network files » (5 oct. 2026)</a>
-          <span class="what">Montre l'ajout de <code>network/server.py</code>, <code>protocol.py</code> et <code>client.py</code> sous mon nom. Prouve que la couche réseau est mon travail initial ; base de toute la compétence.</span></li>
-        <li><a href="https://github.com/Patpat200/SAE-3.02-Carrefour-intelligent/blob/0acb8109f048f2f0af2618836c7057127c4ffbb3/network/server.py#L50-L67" target="_blank" rel="noopener">server.py L50-67 — socket, bind, listen, threads</a>
-          <span class="what">Création de la socket d'écoute et lancement des threads. Prouve l'usage direct de l'API socket TCP (AC23.03).</span></li>
+        <li><a href="https://github.com/Patpat200/SAE-3.02-Carrefour-intelligent/commit/0acb8109f048f2f0af2618836c7057127c4ffbb3" target="_blank" rel="noopener">Commit 0acb810 — « Add core and network files » (5 oct.)</a>
+          <span class="what">Ajout de <code>server.py</code>, <code>protocol.py</code> et <code>client.py</code> sous mon nom.</span></li>
+        <li><a href="https://github.com/Patpat200/SAE-3.02-Carrefour-intelligent/blob/0acb8109f048f2f0af2618836c7057127c4ffbb3/network/server.py#L50-L67" target="_blank" rel="noopener">server.py L50-67 — socket, bind, listen</a>
+          <span class="what">Création de la socket d'écoute et lancement des threads.</span></li>
         <li><a href="https://github.com/Patpat200/SAE-3.02-Carrefour-intelligent/blob/0acb8109f048f2f0af2618836c7057127c4ffbb3/network/server.py#L102-L145" target="_blank" rel="noopener">server.py L102-145 — accept_loop et handle_client</a>
-          <span class="what">Un thread par client, lecture par <code>recv()</code> et reconstitution des messages. Prouve la gestion multi-clients.</span></li>
+          <span class="what">Un thread par client et lecture des commandes.</span></li>
         <li><a href="https://github.com/Patpat200/SAE-3.02-Carrefour-intelligent/blob/0acb8109f048f2f0af2618836c7057127c4ffbb3/network/server.py#L169-L214" target="_blank" rel="noopener">server.py L169-214 — simulation_loop et broadcast_state</a>
-          <span class="what">Cadences avec <code>time.monotonic()</code>, copie sous verrou puis envoi hors verrou. Prouve la synchronisation entre threads.</span></li>
-        <li><a href="https://github.com/Patpat200/SAE-3.02-Carrefour-intelligent/blob/0acb8109f048f2f0af2618836c7057127c4ffbb3/network/protocol.py" target="_blank" rel="noopener">protocol.py — encodage/décodage JSON délimité</a>
-          <span class="what">Le protocole applicatif que j'ai défini. Prouve la réponse au découpage d'un flux TCP.</span></li>
-        <li><a href="https://github.com/Patpat200/SAE-3.02-Carrefour-intelligent/blob/0acb8109f048f2f0af2618836c7057127c4ffbb3/network/client.py#L59-L105" target="_blank" rel="noopener">client.py L59-105 — connexion, reconnexion, réception</a>
-          <span class="what">Ma première version du client. Prouve que j'ai programmé les deux extrémités de l'échange.</span></li>
+          <span class="what">Copie de l'état sous verrou, puis envoi hors verrou.</span></li>
+        <li><a href="https://github.com/Patpat200/SAE-3.02-Carrefour-intelligent/blob/0acb8109f048f2f0af2618836c7057127c4ffbb3/network/protocol.py" target="_blank" rel="noopener">protocol.py — messages JSON délimités</a>
+          <span class="what">Le protocole applicatif que j'ai défini.</span></li>
+        <li><a href="https://github.com/Patpat200/SAE-3.02-Carrefour-intelligent/blob/0acb8109f048f2f0af2618836c7057127c4ffbb3/network/client.py#L59-L105" target="_blank" rel="noopener">client.py L59-105 — connexion et reconnexion</a>
+          <span class="what">Ma première version du client : je suis intervenu des deux côtés de l'échange.</span></li>
         <li><a href="https://github.com/Patpat200/SAE-3.02-Carrefour-intelligent/commit/c98ea06ce4221c3c14ce782df4cadf75ec057518" target="_blank" rel="noopener">Commit c98ea06 — « ajout server » (14 oct.)</a>
-          <span class="what">Création de <code>server_main.py</code> et correction des imports. Prouve la mise en service du serveur et la difficulté des imports décrite plus haut.</span></li>
+          <span class="what">Création de <code>server_main.py</code> et correction des imports.</span></li>
         <li><a href="https://github.com/Patpat200/SAE-3.02-Carrefour-intelligent/commit/2512cd9cb1feee61ad4b165e6a20208e9d96df26" target="_blank" rel="noopener">Commit 2512cd9 (14 oct.) — branchement de la fenêtre et configuration réseau</a>
-          <span class="what">Le diff de <code>config/settings.json</code> passe de <code>127.0.0.1:8765</code> à <code>10.128.214.143:5000</code>, et <code>main_window.py</code> relie le <code>QTimer</code> au client. Prouve le test entre deux PC.</span></li>
-        <li><a href="https://github.com/Patpat200/SAE-3.02-Carrefour-intelligent/blob/main/src/network/server.py" target="_blank" rel="noopener">server.py dans la version actuelle</a>
-          <span class="what">Avec <code>git blame</code>, environ 170 des 292 lignes sont encore issues de mon commit. Montre que ma structure (threads, boucles, diffusion) a été conservée par l'équipe.</span></li>
+          <span class="what"><code>settings.json</code> passe de <code>127.0.0.1:8765</code> à <code>10.128.214.143:5000</code> : preuve du test entre deux PC.</span></li>
+        <li><a href="#c1">Vidéo de recette ci-dessus</a>
+          <span class="what">Le client reçoit l'état et le serveur traite une demande d'urgence.</span></li>
       </ol>
     </div>
     </div>
@@ -529,7 +471,7 @@ self.server_socket.settimeout(1.0)</code></pre>
   <article class="comp comp--rt3" id="c2">
     <header class="comp__head">
       <span class="comp__code mono">RT3 · N1</span>
-      <h3 class="comp__title">Comprendre et intégrer des algorithmes générés avec une IA : déplacement des véhicules et Dijkstra</h3>
+      <h3 class="comp__title">Intégrer des algorithmes générés avec une IA : déplacement des véhicules et Dijkstra</h3>
       <p class="comp__tag mono">AC13.03 (partiel) · vehicle.py · pathfinder.py · server.py</p>
     </header>
 
@@ -537,14 +479,10 @@ self.server_socket.settimeout(1.0)</code></pre>
     <div class="part">
       <h4 class="part__title">1 · Contexte de la compétence &amp; situation professionnelle</h4>
       <p>
-        Pour que la maquette soit crédible, les voitures devaient avancer, s'arrêter au feu rouge sans se rentrer dedans, tourner à droite ou à gauche,
-        puis sortir du carrefour. Le cahier des charges demande aussi de « calculer le trajet optimal » d'un véhicule de secours. Ces deux besoins sont
-        des problèmes d'algorithmique avant d'être des problèmes de code.
-      </p>
-      <p>
-        Le code de ces deux algorithmes, la classe <code>Vehicule</code> (le modèle de déplacement) et la classe <code>Pathfinder</code> (Dijkstra),
-        a été <strong>généré avec une IA</strong> : je n'aurais pas su écrire seul cette partie mathématique. Ma part a été de l'intégrer : c'est mon
-        serveur qui appelle <code>Vehicule</code> à chaque tick de 30 ms et qui envoie chaque véhicule au client grâce à sa méthode <code>to_dict()</code>.
+        Les voitures devaient avancer, s'arrêter au feu rouge sans se percuter, tourner, puis sortir du carrefour, et le cahier des charges demande de
+        « calculer le trajet optimal » d'un véhicule de secours. Le code de ces deux algorithmes (classes <code>Vehicule</code> et <code>Pathfinder</code>)
+        a été <strong>généré avec une IA</strong>. Ma part : l'intégrer à mon serveur, qui fait avancer les véhicules à chaque tick de 30 ms et les
+        envoie au client avec <code>to_dict()</code>.
       </p>
     </div>
 
@@ -554,22 +492,18 @@ self.server_socket.settimeout(1.0)</code></pre>
         <span class="ac__code">AC13.03</span>
         <span class="ac__label">Traduire un algorithme, dans un langage et pour un environnement donné</span>
         <p>
-          Je n'ai pas traduit moi-même ces deux algorithmes en Python : le code vient d'une IA. Ce que je peux attester, c'est la partie « pour un
-          environnement donné » : faire tourner ce code en temps réel dans un thread serveur et rendre son résultat sérialisable pour le réseau.
-          Je considère donc cet AC comme <strong>partiellement atteint</strong>. La description ci-dessous montre ce que j'ai compris du code,
-          pas un code que j'aurais écrit.
+          Je n'ai pas traduit moi-même ces algorithmes : je considère cet AC comme <strong>partiellement atteint</strong>. Ce que je peux attester,
+          c'est la partie « pour un environnement donné » : faire tourner ce code en temps réel dans un thread serveur et rendre son résultat
+          transmissible sur le réseau.
         </p>
       </div>
     </div>
 
     <div class="part">
       <h4 class="part__title">3 · Description réflexive de l'activité</h4>
-
-      <h5>Un modèle en une dimension</h5>
       <p>
-        Plutôt que de gérer des coordonnées (x, y), le code représente chaque véhicule par <strong>une seule position</strong> le long de sa voie : il part de
-        −180, la ligne d'arrêt est à −70, le centre à 0 et il sort après 300. Avancer revient alors à augmenter un nombre, et toutes les règles deviennent
-        des <code>min()</code> : on calcule la position souhaitée, puis on la limite par chaque contrainte.
+        Ce que j'ai compris du code : chaque voiture n'a qu'une position le long de sa voie. À chaque pas, elle avance, mais sa position est limitée par
+        la ligne d'arrêt si le feu est rouge ou orange, et par la voiture de devant.
       </p>
 <pre><code>nouvelle_pos = self.position + self.vitesse
 
@@ -580,75 +514,30 @@ if feu.etat == "ROUGE" or feu.etat == "ORANGE":
 if devant is not None:
     limite = devant.position - self.LONGUEUR - self.ECART_MIN
     nouvelle_pos = min(nouvelle_pos, limite)</code></pre>
-      <p class="src mono">Extrait de <a href="https://github.com/Patpat200/SAE-3.02-Carrefour-intelligent/blob/0acb8109f048f2f0af2618836c7057127c4ffbb3/core/vehicle.py#L42-L62" target="_blank" rel="noopener">core/vehicle.py @ 0acb810, avancer()</a></p>
+      <p class="src mono">Extrait de <a href="https://github.com/Patpat200/SAE-3.02-Carrefour-intelligent/blob/0acb8109f048f2f0af2618836c7057127c4ffbb3/core/vehicle.py#L42-L62" target="_blank" rel="noopener">core/vehicle.py @ 0acb810, avancer()</a> · code généré avec une IA</p>
       <p>
-        Le test <code>self.position &lt;= LIGNE_ARRET</code> est important : une voiture déjà engagée quand le feu passe à l'orange doit finir de traverser,
-        sinon elle resterait bloquée au milieu du carrefour. Pour la file d'attente, chaque voiture ne regarde que celle de devant ; c'est pour ça que le
-        serveur trie les véhicules d'une voie du plus avancé au moins avancé avant de les déplacer.
-      </p>
-      <p>
-        Les virages utilisent trois dictionnaires (<code>VOIE_A_DROITE</code>, <code>VOIE_A_GAUCHE</code>, <code>VOIE_EN_FACE</code>) : arrivée au point de
-        virage, la voiture change de voie et sa position est recalée sur le nouvel axe. Pour l'affichage et la détection de chevauchement,
-        <code>rectangle()</code> projette la position 1D en rectangle 2D selon la voie, et <code>touche()</code> teste l'intersection de deux rectangles
-        alignés sur les axes.
+        Pour le trajet de l'ambulance, le carrefour est vu comme un graphe : les voies sont les nœuds, et Dijkstra cherche le trajet le moins coûteux.
       </p>
 
-      <h5>Dijkstra</h5>
+      <h5>Ce qui n'allait pas</h5>
       <p>
-        Pour le trajet, le carrefour est modélisé comme un graphe : les nœuds sont les voies, les poids sont des coûts (tourner coûte 1, traverser tout droit
-        coûte 2 dans la première version). Le code généré implémente Dijkstra directement, sans NetworkX (pourtant évoqué dans le cahier des charges) :
-      </p>
-<pre><code>while len(a_visiter) > 0:
-    voie = a_visiter[0]
-    for autre in a_visiter:                 # nœud non visité le plus proche
-        if distances[autre] &lt; distances[voie]:
-            voie = autre
-    a_visiter.remove(voie)
-    if voie == arrivee:
-        break                               # sa distance est définitive
-    for suivante in self.graph[voie]:       # relâchement des arêtes
-        nouvelle_distance = distances[voie] + self.graph[voie][suivante]
-        if nouvelle_distance &lt; distances[suivante]:
-            distances[suivante] = nouvelle_distance
-            precedents[suivante] = voie</code></pre>
-      <p class="src mono">Extrait de <a href="https://github.com/Patpat200/SAE-3.02-Carrefour-intelligent/blob/0acb8109f048f2f0af2618836c7057127c4ffbb3/core/pathfinder.py#L10-L41" target="_blank" rel="noopener">core/pathfinder.py @ 0acb810, trouver_trajet()</a> · commentaires ajoutés pour la lecture</p>
-      <p>
-        L'arrêt anticipé est correct parce que, dans Dijkstra, un nœud retiré de la liste a sa distance définitive (les poids sont positifs). Le chemin est
-        ensuite reconstruit à l'envers grâce au dictionnaire <code>precedents</code>. La recherche du minimum est linéaire, donc l'algorithme est en
-        O(V²) : avec quatre nœuds c'est négligeable, mais sur un vrai réseau routier il faudrait une file de priorité (<code>heapq</code>), voire A*.
-      </p>
-
-      <h5>Ce qui n'allait pas, et ce que j'en retiens</h5>
-      <ul class="ticks">
-        <li>Les distances étaient initialisées à <code>999999</code> au lieu de l'infini. Ça marche ici, mais c'est une valeur arbitraire qui peut être dépassée.</li>
-        <li>Si l'arrivée était inaccessible, la reconstruction du chemin levait une <code>KeyError</code> peu parlante au lieu d'une erreur claire.</li>
-        <li>Surtout, <strong>mon serveur n'appelait pas <code>Pathfinder</code></strong> : l'algorithme existait mais ne servait à rien.
-          C'est Adil qui l'a branché en novembre (<code>d1e0539</code>), sur un graphe dont les coûts dépendent du nombre de voitures en attente, et qui a
-          corrigé les deux points précédents.</li>
-      </ul>
-      <p>
-        La leçon principale : un algorithme juste mais isolé n'est pas une fonctionnalité. J'aurais dû partir du besoin (« quelle entrée doit prendre
-        l'ambulance ? »), écrire le test correspondant, puis brancher l'algorithme, et non l'inverse. Je retiens aussi une leçon sur l'IA : comprendre un
-        code généré « dans les grandes lignes » ne suffit pas pour le corriger ou le défendre. Les défauts ci-dessus ont été corrigés par Adil, pas par
-        moi. La prochaine fois, j'écrirais moi-même l'algorithme à partir du pseudo-code et j'utiliserais l'IA pour vérifier mon travail plutôt que pour
-        le produire. Le modèle 1D a d'ailleurs tenu jusqu'à la version finale : Adil l'a étendu (virages animés, identifiants numérotés) sans changer
-        son principe.
+        Mon serveur n'appelait jamais <code>Pathfinder</code> : l'algorithme existait mais ne servait à rien. C'est Adil qui l'a branché en novembre
+        (<code>d1e0539</code>) et qui a corrigé ses défauts. J'en retiens deux choses : un algorithme qui n'est pas branché n'est pas une fonctionnalité,
+        et comprendre un code généré « dans les grandes lignes » ne suffit pas pour le corriger. La prochaine fois, j'écrirai l'algorithme moi-même
+        à partir du pseudo-code et j'utiliserai l'IA pour vérifier mon travail.
       </p>
     </div>
 
     <div class="part">
       <h4 class="part__title">4 · Liste des traces et des preuves (vérifiables)</h4>
       <ol class="ev">
-        <li><a href="https://github.com/Patpat200/SAE-3.02-Carrefour-intelligent/blob/0acb8109f048f2f0af2618836c7057127c4ffbb3/core/vehicle.py" target="_blank" rel="noopener">core/vehicle.py @ 0acb810</a>
-          <span class="what">Le modèle généré avec une IA, tel qu'il a été commité (constantes, <code>avancer</code>, <code>tourner</code>, <code>rectangle</code>, <code>touche</code>, <code>to_dict</code>). Support de l'explication ci-dessus, pas une preuve que je l'ai écrit.</span></li>
-        <li><a href="https://github.com/Patpat200/SAE-3.02-Carrefour-intelligent/blob/0acb8109f048f2f0af2618836c7057127c4ffbb3/core/pathfinder.py" target="_blank" rel="noopener">core/pathfinder.py @ 0acb810</a>
-          <span class="what">Le Dijkstra généré avec une IA, commité sous mon nom. Même réserve : support de l'explication, pas une preuve d'écriture.</span></li>
-        <li><a href="https://github.com/Patpat200/SAE-3.02-Carrefour-intelligent/blob/0acb8109f048f2f0af2618836c7057127c4ffbb3/core/vehicle.py#L91-L113" target="_blank" rel="noopener">vehicle.py L91-113 — rectangle() et touche()</a>
-          <span class="what">Projection 1D → 2D et test de chevauchement. Montre que le modèle sert aussi au dessin et aux collisions.</span></li>
+        <li><a href="https://github.com/Patpat200/SAE-3.02-Carrefour-intelligent/blob/0acb8109f048f2f0af2618836c7057127c4ffbb3/network/server.py#L169-L214" target="_blank" rel="noopener">server.py L169-214 — simulation_loop</a>
+          <span class="what">C'est là que mon serveur fait avancer les véhicules à chaque tick : preuve de l'intégration.</span></li>
         <li><a href="https://github.com/Patpat200/SAE-3.02-Carrefour-intelligent/blob/2512cd9cb1feee61ad4b165e6a20208e9d96df26/src/ui/carrefour_widget.py#L5-L36" target="_blank" rel="noopener">carrefour_widget.py @ 2512cd9 — rectangle_vehicule()</a>
-          <span class="what">J'ai reproduit la même projection côté client, avec le commentaire « le client ne doit pas importer le code du serveur ». Prouve que j'ai réutilisé l'algorithme dans un autre environnement.</span></li>
-        <li><a href="https://github.com/Patpat200/SAE-3.02-Carrefour-intelligent/blob/main/src/core/pathfinder.py" target="_blank" rel="noopener">pathfinder.py dans la version actuelle</a>
-          <span class="what">Avec <code>git blame</code>, 43 des 49 lignes viennent encore du commit d'octobre. Montre que le code intégré à ce moment-là est celui utilisé dans la version finale.</span></li>
+          <span class="what">J'ai reproduit côté client le calcul de position des véhicules pour les dessiner.</span></li>
+        <li><a href="https://github.com/Patpat200/SAE-3.02-Carrefour-intelligent/blob/0acb8109f048f2f0af2618836c7057127c4ffbb3/core/vehicle.py" target="_blank" rel="noopener">core/vehicle.py</a> et
+          <a href="https://github.com/Patpat200/SAE-3.02-Carrefour-intelligent/blob/0acb8109f048f2f0af2618836c7057127c4ffbb3/core/pathfinder.py" target="_blank" rel="noopener">core/pathfinder.py @ 0acb810</a>
+          <span class="what">Le code généré, comme support de l'explication ; pas une preuve que je l'ai écrit.</span></li>
       </ol>
     </div>
     </div>
@@ -666,10 +555,8 @@ if devant is not None:
     <div class="part">
       <h4 class="part__title">1 · Contexte de la compétence &amp; situation professionnelle</h4>
       <p>
-        Le dépôt est hébergé sur le compte d'Adil et partagé avec notre enseignant. Pendant qu'Adil faisait évoluer l'interface sur <code>main</code>,
-        je travaillais sur le serveur dans mes propres branches. À un moment, mon travail et le sien devaient se rejoindre dans les mêmes fichiers :
-        <code>main_window.py</code> devait à la fois contenir sa logique d'interface et mon branchement réseau. Il fallait intégrer nos deux versions
-        sans perdre le travail de l'autre.
+        Le dépôt est sur le compte d'Adil. Pendant qu'il faisait évoluer l'interface sur <code>main</code>, je travaillais sur le serveur dans mes
+        propres branches. À un moment, nos deux versions de <code>main_window.py</code> devaient se rejoindre sans perdre le travail de l'autre.
       </p>
     </div>
 
@@ -679,9 +566,8 @@ if devant is not None:
         <span class="ac__code">AC13.06</span>
         <span class="ac__label">S'intégrer dans un environnement propice au développement et au travail collaboratif</span>
         <p>
-          J'ai utilisé des branches dédiées, une pull request pour faire entrer mon code dans <code>main</code>, et j'ai résolu à la main un conflit de fusion
-          qui touchait le code d'Adil et le mien. C'est un AC de niveau 1 ; je l'inclus parce que l'historique Git en donne une preuve directe, et parce que
-          mes erreurs dans ce domaine sont ce qui m'a le plus appris.
+          J'ai utilisé des branches, une pull request pour faire entrer mon code dans <code>main</code>, et j'ai résolu à la main un conflit de fusion
+          entre mon code et celui d'Adil. L'historique Git en donne une preuve directe.
         </p>
       </div>
     </div>
@@ -689,23 +575,17 @@ if devant is not None:
     <div class="part">
       <h4 class="part__title">3 · Description réflexive de l'activité</h4>
       <p>
-        <strong>Branches et pull request.</strong> J'ai poussé la couche réseau et le modèle sur une branche <code>Hussain</code>, intégrée dans
-        <code>main</code> par la pull request #1 le 7 octobre. Travailler sur une branche permettait à Adil de continuer sur <code>main</code> sans être
-        bloqué par du code serveur pas encore terminé.
+        <strong>Branches et pull request.</strong> J'ai poussé la couche réseau sur une branche <code>Hussain</code>, intégrée dans <code>main</code> par
+        la pull request #1 le 7 octobre. Adil pouvait ainsi continuer sans être bloqué par mon code pas encore terminé.
       </p>
       <p>
-        <strong>Une erreur instructive.</strong> Le même jour, j'ai poussé sur la même branche un commit qui déplaçait les dossiers dans <code>src/</code>
-        (<code>867a8f8</code>). Mais la pull request avait été fusionnée un quart d'heure plus tôt : ce commit n'est jamais arrivé dans <code>main</code>.
-        J'ai compris qu'une pull request fusionnée est terminée et que les commits suivants sur la branche demandent une nouvelle PR. La réorganisation
-        en <code>src/</code> a finalement été refaite par Adil une semaine plus tard (<code>b12c8eb</code>).
+        <strong>Une erreur.</strong> Le même jour, j'ai poussé un autre commit sur cette branche (<code>867a8f8</code>), mais la PR était déjà fusionnée :
+        il n'est jamais arrivé dans <code>main</code>. J'ai compris qu'une PR fusionnée est terminée et que la suite demande une nouvelle PR.
       </p>
       <p>
-        <strong>Le conflit.</strong> Le 14 octobre, sur la branche <code>Hussain-server</code>, j'avais ajouté dans <code>main_window.py</code> la création du
-        <code>NetworkClient</code>, un <code>QTimer</code> et deux méthodes <code>on_emergency</code> / <code>on_clear_emergency</code>. Entre-temps, Adil
-        avait changé l'architecture de la fenêtre sur <code>main</code> : un signal unique <code>command_requested</code>, une zone défilante et un
-        historique. En fusionnant <code>main</code> dans ma branche (<code>20f4c2f</code>), Git a signalé un conflit. Je n'ai pas choisi « une version » :
-        j'ai gardé la structure d'Adil et j'y ai raccordé mon client, en remplaçant mes deux méthodes par une méthode <code>envoyer_commande(action, params)</code>
-        branchée sur son signal, et en déplaçant mon code d'affichage dans sa méthode <code>afficher_etat</code>.
+        <strong>Le conflit.</strong> Le 14 octobre, j'avais ajouté mon client réseau et deux méthodes d'urgence dans <code>main_window.py</code>.
+        Entre-temps, Adil avait changé la fenêtre pour tout faire passer par un seul signal, <code>command_requested</code>. En fusionnant
+        (<code>20f4c2f</code>), j'ai gardé sa structure et j'y ai branché mon client avec une seule méthode :
       </p>
 <pre><code>from PyQt6.QtCore import QTimer, pyqtSignal      # import fusionné : son signal + mon timer
 ...
@@ -714,33 +594,26 @@ self.command_requested.connect(self.envoyer_commande)
 def envoyer_commande(self, action, params):
     # Le serveur attend la voie dans le champ "road"
     self.client.send_command(action, params.get("road"))</code></pre>
-      <p class="src mono">Extrait de la résolution dans <a href="https://github.com/Patpat200/SAE-3.02-Carrefour-intelligent/commit/20f4c2fa9b520f2439bc4e90222b0e5cf4f1ab96" target="_blank" rel="noopener">20f4c2f</a> · premier commentaire ajouté pour la lecture</p>
+      <p class="src mono">Extrait de la résolution dans <a href="https://github.com/Patpat200/SAE-3.02-Carrefour-intelligent/commit/20f4c2fa9b520f2439bc4e90222b0e5cf4f1ab96" target="_blank" rel="noopener">20f4c2f</a></p>
       <p>
-        Pour résoudre ce conflit, il fallait comprendre le code de l'autre : savoir que son signal transportait un dictionnaire de paramètres, et que mon
-        serveur attendait la voie dans le champ <code>road</code>. Résoudre un conflit, ce n'est pas trier des lignes, c'est accorder deux conceptions.
-      </p>
-      <p>
-        <strong>Ce que je ferais différemment.</strong> Mes messages de commit sont parfois inutilisables (« sfds » pour un commit de 137 lignes) et j'ai
-        commité sous deux identités différentes (adresse UHA et Gmail) faute d'avoir configuré <code>git config user.email</code> sur tous mes postes.
-        Avec 5 commits sur 33, je poussais aussi trop gros, trop rarement : <code>0acb810</code> ajoute 883 lignes d'un coup, ce qui rend la relecture
-        difficile pour mon binôme. Aujourd'hui je ferais des commits petits et explicites, une PR par fonctionnalité, et je fusionnerais <code>main</code>
-        dans ma branche plus souvent pour que les conflits restent petits.
+        <strong>Ce que je ferais autrement.</strong> Des messages de commit clairs (pas « sfds »), une seule identité Git configurée sur tous mes postes,
+        et des commits plus petits et plus fréquents : <code>0acb810</code> ajoute 883 lignes d'un coup, ce qui est difficile à relire pour mon binôme.
       </p>
     </div>
 
     <div class="part">
       <h4 class="part__title">4 · Liste des traces et des preuves (vérifiables)</h4>
       <ol class="ev">
-        <li><a href="https://github.com/Patpat200/SAE-3.02-Carrefour-intelligent/pull/1" target="_blank" rel="noopener">Pull request #1 — Patpat200/Hussain → main</a>
-          <span class="what">Fusion de ma branche dans <code>main</code> (commit <code>ac5e3c9</code>, 7 oct.). Prouve l'usage d'un flux branche → PR.</span></li>
+        <li><a href="https://github.com/Patpat200/SAE-3.02-Carrefour-intelligent/pull/1" target="_blank" rel="noopener">Pull request #1 — Hussain → main (7 oct.)</a>
+          <span class="what">Fusion de ma branche dans <code>main</code>.</span></li>
         <li><a href="https://github.com/Patpat200/SAE-3.02-Carrefour-intelligent/commit/867a8f8f3b26398d6f74887555d2660838a99147" target="_blank" rel="noopener">Commit 867a8f8 — « changement de repetoires »</a>
-          <span class="what">Visible uniquement sur la branche <code>Hussain</code>. Prouve l'erreur de cycle de vie de PR analysée plus haut.</span></li>
+          <span class="what">Resté sur la branche <code>Hussain</code> : l'erreur décrite plus haut.</span></li>
         <li><a href="https://github.com/Patpat200/SAE-3.02-Carrefour-intelligent/commit/20f4c2fa9b520f2439bc4e90222b0e5cf4f1ab96" target="_blank" rel="noopener">Commit 20f4c2f — fusion de main dans Hussain-server</a>
-          <span class="what">Le diff combiné (<code>git show --cc 20f4c2f</code>) montre les lignes venant de chaque parent et ma résolution. Prouve la résolution de conflit (AC13.06).</span></li>
+          <span class="what">Ma résolution du conflit (<code>git show --cc 20f4c2f</code>).</span></li>
         <li><a href="https://github.com/Patpat200/SAE-3.02-Carrefour-intelligent/tree/Hussain-server" target="_blank" rel="noopener">Branche Hussain-server</a>
-          <span class="what">Contient <code>c98ea06</code>, <code>2512cd9</code> et la fusion. Prouve l'organisation de mon travail en branche dédiée.</span></li>
+          <span class="what">Contient <code>c98ea06</code>, <code>2512cd9</code> et la fusion.</span></li>
         <li><a href="https://github.com/Patpat200/SAE-3.02-Carrefour-intelligent/commits/main" target="_blank" rel="noopener">Historique de main</a>
-          <span class="what">On y retrouve mes commits intégrés (<code>0acb810</code>, <code>c98ea06</code>, <code>2512cd9</code>, <code>20f4c2f</code>). Prouve que mon travail a bien été intégré au projet commun.</span></li>
+          <span class="what">Mes commits y sont intégrés.</span></li>
       </ol>
     </div>
     </div>
@@ -752,10 +625,10 @@ def envoyer_commande(self, action, params):
   <div class="bilan">
     <p class="lead">Ce que je retiens surtout de cette SAÉ, c'est la différence entre un programme qui marche et un programme qui résiste.</p>
     <p>
-      Mon serveur fonctionnait entre deux PC dès la mi-octobre, mais la relecture de novembre a montré qu'il supposait des clients bien élevés. J'ai appris
-      à raisonner en flux d'octets plutôt qu'en messages, à penser à l'arrêt propre des threads, et à ne jamais garder un verrou pendant une opération réseau.
-      Côté méthode, j'ai compris qu'un algorithme non branché ne compte pas, et que Git est un outil de communication avec son binôme autant qu'un outil de
-      sauvegarde. Pour la suite de la SAÉ (juin 2027), je veux écrire mes propres tests réseau et valider chaque message reçu dès la première version.
+      Mon serveur fonctionnait entre deux PC dès la mi-octobre, mais il supposait des clients bien élevés. J'ai appris à raisonner en flux d'octets
+      plutôt qu'en messages, à arrêter proprement des threads et à ne jamais garder un verrou pendant un envoi réseau. J'ai aussi compris que Git sert
+      autant à communiquer avec son binôme qu'à sauvegarder. Pour la suite de la SAÉ (juin 2027), je veux écrire mes propres tests réseau dès la
+      première version.
     </p>
   </div>
 </section>
